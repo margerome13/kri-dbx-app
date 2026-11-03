@@ -267,7 +267,7 @@ with tab_by_name["My rejections"]:
     rejected_df = run_query(
         f"SELECT {HISTORY_SELECT} "
         f"FROM {TBL_SUBMISSIONS} s "
-        f"INNER JOIN {TBL_CATALOG} c ON c.kri_id = c.kri_id "
+        f"INNER JOIN {TBL_CATALOG} c ON s.kri_id = c.kri_id "
         f"WHERE s.workflow_status = 'Rejected' "
         f"AND LOWER(s.updated_by) = LOWER({user_lit}) "
         f"AND s.updated_at >= add_months(current_timestamp(), -{int(lookback_r)}) "
