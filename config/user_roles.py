@@ -1,7 +1,7 @@
 """User role configuration for the Maya KRI app.
 
 Roles are ADMIN, MAKER, or CHECKER, and normally live in the
-dg_dev.sandbox.kri_user_roles table -- managed in-app via Administration ->
+rco_prod.kri_app.kri_user_roles table -- managed in-app via Administration ->
 User Role Manager, no code change or redeploy needed.
 
 BOOTSTRAP_ADMINS is the one exception: a small hardcoded list that is always

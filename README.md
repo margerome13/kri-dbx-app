@@ -37,7 +37,7 @@ on top of your plan:
   Compliance and Delta tables have no built-in row-level change history usable by
   non-engineers.
 
-## Tables (`dg_dev.sandbox`)
+## Tables (`rco_prod.kri_app`)
 
 | Table | Renamed from | Purpose |
 |---|---|---|
@@ -54,8 +54,11 @@ or reordered. `kri_monthly_submissions` stores `reporting_period` as a single `D
 (first of month) instead of one column per month — this is the change that makes the
 table stop growing sideways and start being query/dashboard-friendly.
 
-Run the scripts in `sql/` in numeric order once against your workspace (e.g. via a SQL
-warehouse / notebook with `MODIFY` on `dg_dev.sandbox`). `006` only applies if you
+**Production:** run the pre-swapped scripts in [`sql/prod/`](sql/prod/) (already targeting
+`rco_prod.kri_app`; `001–005, 007, 009–012`) in numeric order. The notes below describe the
+base scripts in `sql/` (dev, `dg_dev.sandbox`); `006`, `008` and `013` are intentionally not in
+`sql/prod/`. Run the scripts in `sql/` in numeric order once against your workspace (e.g. via a SQL
+warehouse / notebook with `MODIFY` on the target schema). `006` only applies if you
 already ran the original `001` (which used `sort_order` as a plain display-order column
 with `(lookup_type, lookup_value)` as the primary key) — a fresh `001` already creates
 the current shape and `006` is a no-op you can skip. `008` seeds `kri_user_roles` with
@@ -185,7 +188,7 @@ directly into SQL strings.
 
 MAKER/CHECKER rows must include a department in **User Role Manager**. Approved monthly submissions are read-only for Makers; corrections after approval are **Admin-only**. On KRI Overview, a MAKER/CHECKER's Department filter is locked to their own department (Entity stays freely choosable, same as Submit KRI) and the "Open program queue" shortcut is Admin-only -- a CHECKER gets a "Review submissions" shortcut to their own queue instead, a MAKER gets neither. Design notes: [docs/design/maker-checker-department-scope.md](docs/design/maker-checker-department-scope.md).
 
-Role membership lives in `dg_dev.sandbox.kri_user_roles` — managed entirely in-app via
+Role membership lives in `rco_prod.kri_app.kri_user_roles` — managed entirely in-app via
 **Administration → User Role Manager** (Admin only): add a user with a role, change
 someone's role, or remove one, no code change or redeploy needed. Every write there
 is logged to `kri_audit_log` just like every other table.
@@ -216,7 +219,7 @@ on the affected user's very next click, with no cache to clear or TTL to wait ou
 
 ## Setup
 
-1. **Create the tables** — run `sql/001` through `sql/004` against `dg_dev.sandbox`,
+1. **Create the tables** — run `sql/prod/001` through `sql/prod/004` against `rco_prod.kri_app`,
    then `sql/005_seed_kri_lookup_values.sql` to load the standardized taxonomy. `005` is
    a `MERGE`, safe to re-run.
 2. **Backfill history (optional)** —
@@ -234,7 +237,7 @@ on the affected user's very next click, with no cache to clear or TTL to wait ou
 3. **Deploy as a Databricks App** — attach a SQL warehouse resource named
    `sql-warehouse` (see `app.yaml`) so `DATABRICKS_WAREHOUSE_ID` is populated
    automatically. Grant the app's service principal:
-   - `USE CATALOG` on `dg_dev`, `USE SCHEMA` on `dg_dev.sandbox`
+   - `USE CATALOG` on `rco_prod`, `USE SCHEMA` on `rco_prod.kri_app`
    - `SELECT, MODIFY` on all five tables above
    - `SELECT` on `dba_prod.data_eng.databricks_group_users_view` (User Role Manager email list; `is_direct_group = true`)
    - `CAN USE` on the attached SQL warehouse
@@ -250,7 +253,7 @@ on the affected user's very next click, with no cache to clear or TTL to wait ou
 
 ## Status
 
-All five tables exist live in `dg_dev.sandbox` and the app has been deployed and
+All five tables exist live in `rco_prod.kri_app` (created 2026-12-01 as `svc.rco-kri@paymaya.com`). The app was UAT-tested in `dg_dev.sandbox` and
 smoke-tested end to end (KRI Catalog Manager add, Monthly Intake first submit and edit,
 Lookup Values add/rename/deactivate). Two bugs turned up during that testing and are
 fixed on `main`:

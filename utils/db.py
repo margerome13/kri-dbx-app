@@ -16,8 +16,8 @@ from databricks import sql
 from databricks.sdk import WorkspaceClient
 from databricks.sdk.core import Config
 
-CATALOG = "dg_dev"
-SCHEMA = "sandbox"
+CATALOG = "rco_prod"
+SCHEMA = "kri_app"
 
 TBL_LOOKUP = f"{CATALOG}.{SCHEMA}.kri_lookup_values"
 TBL_CATALOG = f"{CATALOG}.{SCHEMA}.kri_catalog"
