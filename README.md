@@ -265,8 +265,10 @@ fixed on `main`:
   after `fetchall_arrow().to_pandas()`) as a null value. Fixed to check `pd.isna()`.
 
 Still worth independently verifying before wider rollout: RAG-threshold parsing isn't
-attempted anywhere (submitters pick RAG manually, by design), and the historical Excel
-backfill (see below) hasn't been loaded into the live tables yet.
+attempted anywhere (submitters pick RAG manually, by design). In production
+(`rco_prod.kri_app`) the starting data from the Consolidated KRI File (2026) was loaded on
+2026-12-01: 119 KRIs and 483 historical submissions (Jul 2025 - Jun 2026, all loaded as
+Green / Approved because the source has no per-month RAG).
 
 ## Product design (RCO)
 

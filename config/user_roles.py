@@ -15,6 +15,7 @@ import pandas as pd
 
 BOOTSTRAP_ADMINS = [
     "mar.abana@paymaya.com",
+    "svc.rco-kri@paymaya.com",
 ]
 
 VALID_ROLES = ("ADMIN", "MAKER", "CHECKER")
