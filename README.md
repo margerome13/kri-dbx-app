@@ -234,6 +234,8 @@ on the affected user's very next click, with no cache to clear or TTL to wait ou
    text. Migrated rows default to `rag_status = "Green"` / `workflow_status =
    "Approved"` — treat this as a known gap in the historical backfill, not in the app;
    going forward every submission requires the submitter to pick RAG explicitly.
+   **Production status:** the prod load was done from this script's output and then cleaned
+   to the validation-compliant subset (40 KRIs, 102 submissions) — see **Status** below.
 3. **Deploy as a Databricks App** — attach a SQL warehouse resource named
    `sql-warehouse` (see `app.yaml`) so `DATABRICKS_WAREHOUSE_ID` is populated
    automatically. Grant the app's service principal:
@@ -267,8 +269,24 @@ fixed on `main`:
 Still worth independently verifying before wider rollout: RAG-threshold parsing isn't
 attempted anywhere (submitters pick RAG manually, by design). In production
 (`rco_prod.kri_app`) the starting data from the Consolidated KRI File (2026) was loaded on
-2026-12-01: 119 KRIs and 483 historical submissions (Jul 2025 - Jun 2026, all loaded as
-Green / Approved because the source has no per-month RAG).
+2026-12-01 and then cleaned on 2026-12-03 so that everything in the tables passes the app's
+own validation rules (title, threshold, RAG sequence/gap and actual-value checks):
+- **40 of the 120 source KRIs** and **102 historical submissions** (Jul 2025 - Jun 2026)
+  are in production; all history is loaded as Green / Approved because the source has no
+  per-month RAG.
+- 28 of the 40 were fixed mechanically (special characters removed from titles,
+  `≥ / ≤ / "to"` thresholds normalised, units set to Percent / Count / Deadline Date,
+  values such as `0.09` converted to `9%`).
+- 79 KRIs (and their submissions) could not be fixed without changing their meaning
+  (Green/Amber/Red bands that touch or overlap at the boundaries, or thresholds written as
+  descriptive text) and were removed; KRI #11 was a duplicate of #10.
+- The per-KRI and per-month outcome is tagged in a copy of the consolidated Excel
+  ("Consolidated KRI File (2026) - Migration Tagged.xlsx", sheets `KRIs` and
+  `Migration Log`). That workbook and pre-cleanup copies of the tables (Delta restore
+  points: `kri_catalog` v1, `kri_monthly_submissions` v7, `kri_audit_log` v2) are held by
+  the project owner and are intentionally not committed to this repo. Every change is also
+  recorded in `kri_audit_log`. Removed KRIs can be re-added through Catalog Manager once
+  RCO restates their thresholds.
 
 ## Product design (RCO)
 
